@@ -1,0 +1,12 @@
+# Compilados de Java, Eclipse y Maven
+bin/
+target/
+*.class
+
+# Configuraciones locales de cada equipo
+.settings/
+.metadata/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
