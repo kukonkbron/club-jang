@@ -25,7 +25,9 @@ public class Usuario {
 	@Column(nullable = false, length = 20)
 	private String rol;
 
-	// Constructores, Getters y Setters
+	@Column(name = "debe_cambiar_password", nullable = false)
+	private boolean debeCambiarPassword = true;
+
 	public Usuario() {
 	}
 
@@ -33,7 +35,9 @@ public class Usuario {
 		return id;
 	}
 
-	public void setId(Integer id) { this.id = id; }
+	public void setId(Integer id) {
+		this.id = id;
+	}
 
 	public String getDni() {
 		return dni;
@@ -73,5 +77,13 @@ public class Usuario {
 
 	public void setRol(String rol) {
 		this.rol = rol;
+	}
+
+	public boolean isDebeCambiarPassword() {
+		return debeCambiarPassword;
+	}
+
+	public void setDebeCambiarPassword(boolean debeCambiarPassword) {
+		this.debeCambiarPassword = debeCambiarPassword;
 	}
 }
