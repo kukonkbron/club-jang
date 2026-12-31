@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface IntervencionRepository extends JpaRepository<Intervencion, Integer> {
 	List<Intervencion> findAllByOrderByNombreAsc();
+
+	List<Intervencion> findByVisibleMaestroTrueOrderByNombreAsc();
 }

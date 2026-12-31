@@ -19,6 +19,9 @@ public class Cita {
 	@JoinColumn(name = "id_maestro")
 	private Usuario usuario;
 
+	@Column(name = "google_event_id", length = 255)
+	private String googleEventId;
+
 	@Column(name = "fecha_inicio", nullable = false)
 	private LocalDateTime fechaInicio;
 
@@ -37,6 +40,14 @@ public class Cita {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public String getGoogleEventId() {
+		return googleEventId;
+	}
+
+	public void setGoogleEventId(String googleEventId) {
+		this.googleEventId = googleEventId;
 	}
 
 	public Competidor getCompetidor() {

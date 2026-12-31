@@ -10,5 +10,9 @@ import java.util.List;
 public interface CarpetaRepository extends JpaRepository<Carpeta, Integer> {
 	List<Carpeta> findByAmbitoAndCompetidorIsNullOrderByOrdenAscNombreAsc(String ambito);
 
+	List<Carpeta> findByAmbitoAndCompetidorIsNullAndVisibleMaestroTrueOrderByOrdenAscNombreAsc(String ambito);
+
 	List<Carpeta> findByCompetidorIdOrderByOrdenAscNombreAsc(Integer idCompetidor);
+
+	List<Carpeta> findByCompetidorIdAndVisibleMaestroTrueOrderByOrdenAscNombreAsc(Integer idCompetidor);
 }

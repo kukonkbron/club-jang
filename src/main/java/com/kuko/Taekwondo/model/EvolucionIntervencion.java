@@ -15,6 +15,15 @@ public class EvolucionIntervencion {
 	@JoinColumn(name = "id_competidor", nullable = false)
 	private Competidor competidor;
 
+	@Column(name = "entrevistas_verificado", nullable = false)
+	private boolean entrevistasVerificado = false;
+
+	@Column(name = "intervencion_verificada", nullable = false)
+	private boolean intervencionVerificada = false;
+
+	@Column(name = "resultado_verificado", nullable = false)
+	private boolean resultadoVerificado = false;
+
 	// Opcional: se vincula a un taller del catálogo o queda en null
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "id_intervencion")
@@ -51,6 +60,30 @@ public class EvolucionIntervencion {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public boolean isEntrevistasVerificado() {
+		return entrevistasVerificado;
+	}
+
+	public void setEntrevistasVerificado(boolean entrevistasVerificado) {
+		this.entrevistasVerificado = entrevistasVerificado;
+	}
+
+	public boolean isIntervencionVerificada() {
+		return intervencionVerificada;
+	}
+
+	public void setIntervencionVerificada(boolean intervencionVerificada) {
+		this.intervencionVerificada = intervencionVerificada;
+	}
+
+	public boolean isResultadoVerificado() {
+		return resultadoVerificado;
+	}
+
+	public void setResultadoVerificado(boolean resultadoVerificado) {
+		this.resultadoVerificado = resultadoVerificado;
 	}
 
 	public Competidor getCompetidor() {

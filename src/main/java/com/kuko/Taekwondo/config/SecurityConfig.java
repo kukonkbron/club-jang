@@ -5,6 +5,7 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -20,6 +21,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
+import jakarta.servlet.DispatcherType;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -70,11 +72,26 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(auth -> auth
-						// TODO: restringir /api/usuarios/registro cuando se confirmen permisos (MAESTRO
-						// vs PSICOLOGA)
-						.requestMatchers("/api/usuarios/login", "/api/usuarios/registro").permitAll().anyRequest()
-						.authenticated())
+				.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.POST, "/api/usuarios/login").permitAll()
+						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+						.requestMatchers("/api/usuarios/registro").hasRole("PSICOLOGA")
+						.requestMatchers("/api/usuarios/cambiar-password", "/api/usuarios/me").authenticated()
+
+						.requestMatchers(HttpMethod.GET, "/api/competidores/**").hasAnyRole("PSICOLOGA", "MAESTRO")
+						.requestMatchers("/api/competidores/**").hasRole("PSICOLOGA")
+
+						.requestMatchers(HttpMethod.GET, "/api/carpetas/**").hasAnyRole("PSICOLOGA", "MAESTRO")
+						.requestMatchers("/api/carpetas/**").hasRole("PSICOLOGA")
+
+						.requestMatchers(HttpMethod.GET, "/api/intervenciones/**").hasAnyRole("PSICOLOGA", "MAESTRO")
+						.requestMatchers("/api/intervenciones/**").hasRole("PSICOLOGA")
+
+						.requestMatchers(HttpMethod.GET, "/api/evoluciones/**").hasAnyRole("PSICOLOGA", "MAESTRO")
+						.requestMatchers("/api/evoluciones/**").hasRole("PSICOLOGA")
+
+						.requestMatchers("/api/citas/**").hasRole("PSICOLOGA")
+
+						.anyRequest().authenticated())
 				.oauth2ResourceServer(
 						oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
 				.addFilterAfter(new CambioPasswordObligatorioFilter(usuarioRepository),

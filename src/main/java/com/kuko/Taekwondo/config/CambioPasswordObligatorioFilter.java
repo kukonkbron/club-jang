@@ -17,8 +17,8 @@ import java.util.Set;
 
 public class CambioPasswordObligatorioFilter extends OncePerRequestFilter {
 
-	private static final Set<String> RUTAS_PERMITIDAS = Set.of("/api/usuarios/login", "/api/usuarios/registro",
-			"/api/usuarios/cambiar-password", "/api/usuarios/me");
+	private static final Set<String> RUTAS_PERMITIDAS = Set.of("/api/usuarios/login", "/api/usuarios/cambiar-password",
+			"/api/usuarios/me");
 
 	private final UsuarioRepository usuarioRepository;
 

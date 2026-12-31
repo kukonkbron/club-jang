@@ -33,6 +33,9 @@ public class Carpeta {
 	@Column(name = "fecha_creacion", nullable = false, updatable = false)
 	private LocalDateTime fechaCreacion;
 
+	@Column(name = "visible_maestro", nullable = false)
+	private boolean visibleMaestro = false;
+
 	public Carpeta() {
 	}
 
@@ -52,6 +55,14 @@ public class Carpeta {
 
 	public void setId(Integer id) {
 		this.id = id;
+	}
+
+	public boolean isVisibleMaestro() {
+		return visibleMaestro;
+	}
+
+	public void setVisibleMaestro(boolean visibleMaestro) {
+		this.visibleMaestro = visibleMaestro;
 	}
 
 	public String getNombre() {

@@ -10,6 +10,9 @@ public class Intervencion {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer id;
 
+	@Column(name = "visible_maestro", nullable = false)
+	private boolean visibleMaestro = true;
+
 	@Column(nullable = false, length = 150)
 	private String nombre;
 
@@ -33,6 +36,14 @@ public class Intervencion {
 	private Usuario usuario;
 
 	public Intervencion() {
+	}
+
+	public boolean isVisibleMaestro() {
+		return visibleMaestro;
+	}
+
+	public void setVisibleMaestro(boolean visibleMaestro) {
+		this.visibleMaestro = visibleMaestro;
 	}
 
 	public Integer getId() {

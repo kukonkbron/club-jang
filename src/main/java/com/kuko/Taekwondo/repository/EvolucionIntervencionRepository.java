@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface EvolucionIntervencionRepository extends JpaRepository<EvolucionIntervencion, Integer> {
 	List<EvolucionIntervencion> findByCompetidorIdOrderByFechaDesc(Integer idCompetidor);
+
+	List<EvolucionIntervencion> findAllByOrderByFechaDescIdDesc();
 }
