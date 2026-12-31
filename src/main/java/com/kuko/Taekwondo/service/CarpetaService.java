@@ -304,4 +304,23 @@ public class CarpetaService {
 		} catch (IOException ignored) {
 		}
 	}
+
+	@Transactional(readOnly = true)
+	public List<String> obtenerArchivosDeCompetidor(Integer idCompetidor) {
+		List<String> archivos = new ArrayList<>();
+		List<Carpeta> carpetas = carpetaRepository.findByCompetidorIdOrderByOrdenAscNombreAsc(idCompetidor);
+		for (Carpeta carpeta : carpetas) {
+			List<ContenidoCarpeta> entradas = contenidoRepository
+					.findByCarpetaIdOrderByFechaActualizacionDesc(carpeta.getId());
+			for (ContenidoCarpeta entrada : entradas) {
+				documentoRepository.findByContenidoCarpetaIdOrderByFechaSubidaDesc(entrada.getId())
+						.forEach(doc -> archivos.add(doc.getNombreAlmacenado()));
+			}
+		}
+		return archivos;
+	}
+
+	public void borrarArchivosEnDisco(List<String> nombresAlmacenados) {
+		nombresAlmacenados.forEach(this::borrarArchivoEnDisco);
+	}
 }

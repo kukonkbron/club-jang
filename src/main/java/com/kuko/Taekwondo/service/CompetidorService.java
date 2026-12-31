@@ -18,10 +18,13 @@ public class CompetidorService {
 
 	private final CompetidorRepository competidorRepository;
 	private final CarpetaRepository carpetaRepository;
+	private final CarpetaService carpetaService;
 
-	public CompetidorService(CompetidorRepository competidorRepository, CarpetaRepository carpetaRepository) {
+	public CompetidorService(CompetidorRepository competidorRepository, CarpetaRepository carpetaRepository,
+			CarpetaService carpetaService) {
 		this.competidorRepository = competidorRepository;
 		this.carpetaRepository = carpetaRepository;
+		this.carpetaService = carpetaService;
 	}
 
 	@Transactional(readOnly = true)
@@ -61,7 +64,10 @@ public class CompetidorService {
 	@Transactional
 	public void eliminar(Integer id) {
 		Competidor existente = obtenerPorId(id);
+		List<String> archivosABorrar = carpetaService.obtenerArchivosDeCompetidor(id);
 		competidorRepository.delete(existente);
+		competidorRepository.flush();
+		carpetaService.borrarArchivosEnDisco(archivosABorrar);
 	}
 
 	@Transactional(readOnly = true)
