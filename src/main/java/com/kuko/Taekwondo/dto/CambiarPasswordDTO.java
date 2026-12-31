@@ -2,19 +2,10 @@ package com.kuko.Taekwondo.dto;
 
 public class CambiarPasswordDTO {
 
-	private String dni;
 	private String passwordActual;
 	private String passwordNueva;
 
 	public CambiarPasswordDTO() {
-	}
-
-	public String getDni() {
-		return dni;
-	}
-
-	public void setDni(String dni) {
-		this.dni = dni;
 	}
 
 	public String getPasswordActual() {
