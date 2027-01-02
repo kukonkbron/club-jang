@@ -5,6 +5,21 @@ import { useAuth } from '../context/useAuth.js';
 import { apiRequest } from '../services/api.js';
 import { obtenerRutaCarpetaPrincipal } from '../utils/format.js';
 
+function esCarpetaEvolucion(nombre) {
+  const texto = (nombre || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  return texto.includes('evoluci');
+}
+
+function resolverRutaCarpeta(carpeta) {
+  if (esCarpetaEvolucion(carpeta?.nombre)) {
+    return '/evolucion';
+  }
+  return obtenerRutaCarpetaPrincipal(carpeta);
+}
+
 function IconoCarpeta({ nombre }) {
   const texto = (nombre || '').toLowerCase();
 
@@ -106,6 +121,10 @@ export function InicioPage() {
     setModalAbierto(false);
   }
 
+  const tieneCarpetaEvolucion = carpetas.some((carpeta) =>
+    esCarpetaEvolucion(carpeta.nombre)
+  );
+
   return (
     <section>
       <div className="page-header">
@@ -136,8 +155,6 @@ export function InicioPage() {
           <div className="spinner" />
           <span>Cargando menú...</span>
         </div>
-      ) : carpetas.length === 0 ? (
-        <div className="empty-state">No hay apartados disponibles en este momento.</div>
       ) : (
         <div className="folder-grid">
           {carpetas.map((carpeta) => (
@@ -145,7 +162,7 @@ export function InicioPage() {
               key={carpeta.id}
               type="button"
               className="folder-card"
-              onClick={() => navigate(obtenerRutaCarpetaPrincipal(carpeta))}
+              onClick={() => navigate(resolverRutaCarpeta(carpeta))}
             >
               <div className="folder-icon">
                 <IconoCarpeta nombre={carpeta.nombre} />
@@ -165,6 +182,27 @@ export function InicioPage() {
               </div>
             </button>
           ))}
+
+          {!tieneCarpetaEvolucion && (
+            <button
+              type="button"
+              className="folder-card"
+              onClick={() => navigate('/evolucion')}
+            >
+              <div className="folder-icon">
+                <IconoCarpeta nombre="Evolución de la planificación" />
+              </div>
+              <div>
+                <div className="folder-name">Evolución de la planificación</div>
+                {esPsicologa && (
+                  <div className="folder-meta">
+                    <span className="dot-shared" />
+                    <span>Visible para maestros</span>
+                  </div>
+                )}
+              </div>
+            </button>
+          )}
         </div>
       )}
 

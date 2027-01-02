@@ -7,7 +7,6 @@ import { CompetidorDetallePage } from './pages/CompetidorDetallePage.jsx';
 import { CompetidoresPage } from './pages/CompetidoresPage.jsx';
 import { InicioPage } from './pages/InicioPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
-import { ModuloPendientePage } from './pages/ModuloPendientePage.jsx';
 import { AgendaPage } from './pages/AgendaPage.jsx';
 import { IntervencionesPage } from './pages/IntervencionesPage.jsx';
 import { EvolucionPage } from './pages/EvolucionPage.jsx';

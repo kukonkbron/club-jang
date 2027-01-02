@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { apiRequest } from '../services/api.js';
+import { ConfirmModal } from '../components/ConfirmModal.jsx';
+import { Toast } from '../components/Toast.jsx';
 
 function IntervencionModal({ intervencionInicial, onGuardar, onCerrar }) {
   const [nombre, setNombre] = useState(intervencionInicial?.nombre || '');
@@ -203,6 +205,9 @@ export function IntervencionesPage() {
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState(null);
+  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     let activo = true;
@@ -321,29 +326,36 @@ export function IntervencionesPage() {
     setEditando(null);
   }
 
-  async function eliminarIntervencion(item) {
-    const confirmar = window.confirm(
-      `¿Eliminar la intervención "${item.nombre}"? Esta acción no se puede deshacer.`
-    );
-    if (!confirmar) return;
+  function eliminarIntervencion(item) {
+  setPendienteEliminar(item);
+}
 
-    setError('');
-    try {
-      await apiRequest(`/intervenciones/${item.id}`, { method: 'DELETE' });
-      const restantes = intervenciones.filter((i) => i.id !== item.id);
-      setIntervenciones(restantes);
-      setSeleccionadaId(restantes[0]?.id ?? null);
-      if (restantes.length === 0) {
-        setDetalle(null);
-      }
-    } catch (err) {
-      if (err.status === 401) {
-        logout();
-        return;
-      }
-      setError(err.message || 'No se pudo eliminar la intervención.');
+async function confirmarEliminacion() {
+  if (!pendienteEliminar) return;
+
+  setError('');
+  setEliminando(true);
+  try {
+    await apiRequest(`/intervenciones/${pendienteEliminar.id}`, { method: 'DELETE' });
+    const restantes = intervenciones.filter((i) => i.id !== pendienteEliminar.id);
+    setIntervenciones(restantes);
+    setSeleccionadaId(restantes[0]?.id ?? null);
+    if (restantes.length === 0) {
+      setDetalle(null);
     }
+    setPendienteEliminar(null);
+    setToast({ tipo: 'ok', texto: 'Intervención eliminada correctamente.' });
+  } catch (err) {
+    if (err.status === 401) {
+      logout();
+      return;
+    }
+    setPendienteEliminar(null);
+    setError(err.message || 'No se pudo eliminar la intervención.');
+  } finally {
+    setEliminando(false);
   }
+}
 
   const filtradas = intervenciones.filter((item) =>
     item.nombre.toLowerCase().includes(busqueda.trim().toLowerCase())
@@ -535,6 +547,16 @@ export function IntervencionesPage() {
           }}
         />
       )}
+      <ConfirmModal
+        abierto={Boolean(pendienteEliminar)}
+        titulo="Eliminar intervención"
+        mensaje={`¿Eliminar la intervención "${pendienteEliminar?.nombre || ''}"? Esta acción no se puede deshacer.`}
+        cargando={eliminando}
+        onConfirmar={confirmarEliminacion}
+        onCerrar={() => setPendienteEliminar(null)}
+      />
+
+      <Toast aviso={toast} onCerrar={() => setToast(null)} />
     </section>
   );
 }

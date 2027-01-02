@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { apiRequest } from '../services/api.js';
+import { ConfirmModal } from '../components/ConfirmModal.jsx';
+import { Toast } from '../components/Toast.jsx';
 
 function fechaHoyInput() {
   const hoy = new Date();
@@ -385,6 +387,9 @@ export function EvolucionPage() {
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState(null);
+  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     let activo = true;
@@ -549,31 +554,42 @@ export function EvolucionPage() {
       }
     }
 
+    setToast({
+      tipo: 'ok',
+      texto: editando ? 'Cambios guardados.' : 'Creado correctamente.',
+    });
     setModalAbierto(false);
     setEditando(null);
   }
 
-  async function eliminarRegistro(item) {
-    const confirmar = window.confirm(
-      `¿Eliminar el registro de ${item.competidorNombre} del ${formatearFechaCorta(
-        item.fecha
-      )}?`
-    );
-    if (!confirmar) return;
+  function eliminarRegistro(item) {
+    setPendienteEliminar(item);
+  }
+
+  async function confirmarEliminacion() {
+    if (!pendienteEliminar) return;
 
     setError('');
     setAviso('');
+    setEliminando(true);
     try {
-      await apiRequest(`/evoluciones/${item.id}`, { method: 'DELETE' });
+      await apiRequest(`/evoluciones/${pendienteEliminar.id}`, { method: 'DELETE' });
       setResumen((prev) =>
-        calcularResumen(prev.evoluciones.filter((registro) => registro.id !== item.id))
+        calcularResumen(
+          prev.evoluciones.filter((registro) => registro.id !== pendienteEliminar.id)
+        )
       );
+      setPendienteEliminar(null);
+      setToast({ tipo: 'ok', texto: 'Registro eliminado correctamente.' });
     } catch (err) {
       if (err.status === 401) {
         logout();
         return;
       }
+      setPendienteEliminar(null);
       setError(err.message || 'No se pudo eliminar el registro.');
+    } finally {
+      setEliminando(false);
     }
   }
 
@@ -582,7 +598,7 @@ export function EvolucionPage() {
 
   return (
     <section>
-      <Link to="/" className="back-link">
+      <Link to="/" className="back-link no-print">
         ← Volver al menú principal
       </Link>
 
@@ -596,24 +612,34 @@ export function EvolucionPage() {
           </p>
         </div>
 
-        {esPsicologa && (
+        <div className="inline-actions no-print">
           <button
             type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setEditando(null);
-              setModalAbierto(true);
-            }}
+            className="btn btn-outline"
+            onClick={() => window.print()}
           >
-            + Nuevo registro
+            Imprimir / PDF
           </button>
-        )}
+
+          {esPsicologa && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setEditando(null);
+                setModalAbierto(true);
+              }}
+            >
+              + Nuevo registro
+            </button>
+          )}
+        </div>
       </div>
 
-      {error && <div className="alert alert-error notice-bar">{error}</div>}
-      {aviso && <div className="alert alert-info notice-bar">{aviso}</div>}
+      {error && <div className="alert alert-error notice-bar no-print">{error}</div>}
+      {aviso && <div className="alert alert-info notice-bar no-print">{aviso}</div>}
 
-      <div className="filter-row">
+      <div className="filter-row no-print">
         <div className="field filter-field filter-field-wide">
           <label htmlFor="filtro-competidor">Filtrar por competidor</label>
           <select
@@ -697,7 +723,7 @@ export function EvolucionPage() {
                 </div>
 
                 {esPsicologa && (
-                  <div className="inline-actions">
+                  <div className="inline-actions no-print">
                     <button
                       type="button"
                       className="btn btn-outline btn-sm"
@@ -783,6 +809,17 @@ export function EvolucionPage() {
           }}
         />
       )}
+
+      <ConfirmModal
+        abierto={Boolean(pendienteEliminar)}
+        titulo="Eliminar registro"
+        mensaje={`¿Eliminar el registro de ${pendienteEliminar?.competidorNombre || ''} del ${formatearFechaCorta(pendienteEliminar?.fecha)}?`}
+        cargando={eliminando}
+        onConfirmar={confirmarEliminacion}
+        onCerrar={() => setPendienteEliminar(null)}
+      />
+
+      <Toast aviso={toast} onCerrar={() => setToast(null)} />
     </section>
   );
 }

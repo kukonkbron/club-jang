@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/useAuth.js';
 import { apiRequest } from '../services/api.js';
 import { formatearFechaHora } from '../utils/format.js';
+import { ConfirmModal } from '../components/ConfirmModal.jsx';
+import { Toast } from '../components/Toast.jsx';
 
 const TIPOS_SUGERIDOS = [
   'Entrevista',
@@ -217,6 +219,9 @@ export function AgendaPage() {
 
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState(null);
+  const [pendienteEliminar, setPendienteEliminar] = useState(null);
+  const [eliminando, setEliminando] = useState(false);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     if (searchParams.has('google')) {
@@ -300,6 +305,25 @@ export function AgendaPage() {
     }
   }
 
+  function verProximasCitas() {
+  const hoy = new Date();
+  const en30Dias = new Date();
+  en30Dias.setDate(hoy.getDate() + 30);
+
+  const formatear = (f) => {
+    const a = f.getFullYear();
+    const m = String(f.getMonth() + 1).padStart(2, '0');
+    const d = String(f.getDate()).padStart(2, '0');
+    return `${a}-${m}-${d}`;
+  };
+
+  const desde = formatear(hoy);
+  const hasta = formatear(en30Dias);
+  setFiltroDesde(desde);
+  setFiltroHasta(hasta);
+  cargarCitasFiltradas(desde, hasta);
+}
+
   async function desconectarGoogle() {
     const confirmar = window.confirm(
       '¿Desconectar Google Calendar? Las citas locales no se borrarán, pero dejarán de sincronizarse automáticamente.'
@@ -370,27 +394,31 @@ export function AgendaPage() {
     setEditando(null);
   }
 
-  async function eliminarCita(cita) {
-    const etiqueta = cita.tipoCita || 'esta cita';
-    const confirmar = window.confirm(
-      cita.googleEventId
-        ? `¿Eliminar "${etiqueta}"? También se eliminará de Google Calendar.`
-        : `¿Eliminar "${etiqueta}"?`
-    );
-    if (!confirmar) return;
+  function eliminarCita(cita) {
+  setPendienteEliminar(cita);
+}
 
-    setError('');
-    try {
-      await apiRequest(`/citas/${cita.id}`, { method: 'DELETE' });
-      setCitas((prev) => prev.filter((item) => item.id !== cita.id));
-    } catch (err) {
-      if (err.status === 401) {
-        logout();
-        return;
-      }
-      setError(err.message || 'No se pudo eliminar la cita.');
+async function confirmarEliminacion() {
+  if (!pendienteEliminar) return;
+
+  setError('');
+  setEliminando(true);
+  try {
+    await apiRequest(`/citas/${pendienteEliminar.id}`, { method: 'DELETE' });
+    setCitas((prev) => prev.filter((item) => item.id !== pendienteEliminar.id));
+    setPendienteEliminar(null);
+    setToast({ tipo: 'ok', texto: 'Cita eliminada correctamente.' });
+  } catch (err) {
+    if (err.status === 401) {
+      logout();
+      return;
     }
+    setPendienteEliminar(null);
+    setError(err.message || 'No se pudo eliminar la cita.');
+  } finally {
+    setEliminando(false);
   }
+}
 
   const hayPendientes = citas.some((cita) => !cita.googleEventId);
 
@@ -515,6 +543,13 @@ export function AgendaPage() {
             onClick={() => cargarCitasFiltradas(filtroDesde, filtroHasta)}
           >
             Filtrar
+         </button>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={verProximasCitas}
+          >
+            Próximos 30 días
           </button>
           {(filtroDesde || filtroHasta) && (
             <button
@@ -605,6 +640,20 @@ export function AgendaPage() {
           }}
         />
       )}
+      <ConfirmModal
+        abierto={Boolean(pendienteEliminar)}
+        titulo="Eliminar cita"
+        mensaje={
+          pendienteEliminar?.googleEventId
+            ? `¿Eliminar "${pendienteEliminar.tipoCita || 'esta cita'}"? También se eliminará de Google Calendar.`
+            : `¿Eliminar "${pendienteEliminar?.tipoCita || 'esta cita'}"?`
+        }
+        cargando={eliminando}
+        onConfirmar={confirmarEliminacion}
+        onCerrar={() => setPendienteEliminar(null)}
+      />
+
+      <Toast aviso={toast} onCerrar={() => setToast(null)} />
     </section>
   );
 }
