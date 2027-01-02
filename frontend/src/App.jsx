@@ -9,6 +9,8 @@ import { InicioPage } from './pages/InicioPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { ModuloPendientePage } from './pages/ModuloPendientePage.jsx';
 import { AgendaPage } from './pages/AgendaPage.jsx';
+import { IntervencionesPage } from './pages/IntervencionesPage.jsx';
+import { EvolucionPage } from './pages/EvolucionPage.jsx';
 
 export default function App() {
   return (
@@ -41,11 +43,19 @@ export default function App() {
         <Route path="/carpetas/:carpetaId" element={<CarpetaDetallePage />} />
         <Route
           path="/intervenciones"
-          element={<ModuloPendientePage titulo="Intervenciones" />}
+          element={
+            <RutaProtegida>
+              <IntervencionesPage />
+            </RutaProtegida>
+          }
         />
         <Route
           path="/evolucion"
-          element={<ModuloPendientePage titulo="Evolución de la planificación" />}
+          element={
+            <RutaProtegida>
+              <EvolucionPage />
+            </RutaProtegida>
+          }
         />
         <Route
           path="/agenda"

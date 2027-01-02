@@ -814,3 +814,260 @@ keyframes girar {to { transform:rotate(360deg);
     grid-template-columns: 1fr;
   }
 }
+
+.modal-card-wide {
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.textarea-field {
+  resize: vertical;
+  min-height: 68px;
+  font-family: inherit;
+}
+
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate-700);
+  cursor: pointer;
+}
+
+.intervenciones-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 320px) 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.intervenciones-sidebar {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.intervenciones-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intervencion-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.intervencion-card:hover {
+  border-color: var(--blue-700);
+  background-color: var(--blue-50);
+}
+
+.intervencion-card.is-active {
+  border-color: var(--blue-700);
+  border-left: 4px solid var(--blue-700);
+  background-color: var(--blue-50);
+}
+
+.intervencion-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.intervencion-detail {
+  padding: 24px;
+}
+
+.detail-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 18px;
+}
+
+.detail-title {
+  margin: 0;
+  font-size: 20px;
+  color: #0f172a;
+}
+
+.detail-blocks-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-block {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.detail-block-private {
+  border-left: 3px solid var(--blue-700);
+}
+
+.detail-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.detail-block-header h3 {
+  margin: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--blue-800);
+}
+
+.detail-block-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #1e293b;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 820px) {
+  .intervenciones-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filter-field-wide {
+  min-width: 260px;
+}
+
+.resumen-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border-left: 4px solid #cbd5e1;
+}
+
+.summary-card-ok {
+  border-left-color: var(--blue-700);
+}
+
+.summary-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--slate-700);
+}
+
+.summary-value {
+  font-size: 24px;
+  color: #0f172a;
+}
+
+.evoluciones-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.evolucion-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.evolucion-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.evolucion-card-title {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.evolucion-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.evolucion-text-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.evolucion-check-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.check-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--slate-700);
+  cursor: pointer;
+}
+
+.modal-checks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 4px;
+}
+
+@media (max-width: 960px) {
+  .resumen-checks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .evolucion-checks-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .evolucion-text-grid {
+    grid-template-columns: 1fr;
+  }
+}
