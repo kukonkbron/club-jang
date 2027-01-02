@@ -18,7 +18,7 @@ import java.util.Set;
 public class CambioPasswordObligatorioFilter extends OncePerRequestFilter {
 
 	private static final Set<String> RUTAS_PERMITIDAS = Set.of("/api/usuarios/login", "/api/usuarios/cambiar-password",
-			"/api/usuarios/me");
+			"/api/usuarios/me", "/api/google-calendar/callback");
 
 	private final UsuarioRepository usuarioRepository;
 
@@ -58,4 +58,5 @@ public class CambioPasswordObligatorioFilter extends OncePerRequestFilter {
 
 		filterChain.doFilter(request, response);
 	}
+
 }

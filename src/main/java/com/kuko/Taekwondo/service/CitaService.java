@@ -13,7 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 
 @Service
 public class CitaService {
@@ -21,12 +23,14 @@ public class CitaService {
 	private final CitaRepository citaRepository;
 	private final CompetidorRepository competidorRepository;
 	private final UsuarioRepository usuarioRepository;
+	private final GoogleCalendarService googleCalendarService;
 
 	public CitaService(CitaRepository citaRepository, CompetidorRepository competidorRepository,
-			UsuarioRepository usuarioRepository) {
+			UsuarioRepository usuarioRepository, GoogleCalendarService googleCalendarService) {
 		this.citaRepository = citaRepository;
 		this.competidorRepository = competidorRepository;
 		this.usuarioRepository = usuarioRepository;
+		this.googleCalendarService = googleCalendarService;
 	}
 
 	@Transactional(readOnly = true)
@@ -75,24 +79,65 @@ public class CitaService {
 		cita.setUsuario(autor);
 		aplicarDatos(cita, dto);
 
-		return new CitaResponseDTO(citaRepository.save(cita));
+		Cita guardada = citaRepository.save(cita);
+		Optional<String> eventId = googleCalendarService.crearEvento(dniUsuario, guardada);
+		if (eventId.isPresent()) {
+			guardada.setGoogleEventId(eventId.get());
+			guardada = citaRepository.save(guardada);
+		}
+
+		return new CitaResponseDTO(guardada);
 	}
 
 	@Transactional
-	public CitaResponseDTO actualizar(Integer id, CitaRequestDTO dto) {
+	public CitaResponseDTO actualizar(Integer id, CitaRequestDTO dto, String dniUsuario) {
 		validarCita(dto);
 
 		Cita existente = buscarOError(id);
 		existente.setCompetidor(buscarCompetidorOpcional(dto.getCompetidorId()));
 		aplicarDatos(existente, dto);
 
-		return new CitaResponseDTO(citaRepository.save(existente));
+		Cita guardada = citaRepository.save(existente);
+		Optional<String> eventId = googleCalendarService.actualizarEvento(dniUsuario, guardada);
+		if (eventId.isPresent() && !eventId.get().equals(guardada.getGoogleEventId())) {
+			guardada.setGoogleEventId(eventId.get());
+			guardada = citaRepository.save(guardada);
+		}
+
+		return new CitaResponseDTO(guardada);
 	}
 
 	@Transactional
-	public void eliminar(Integer id) {
+	public void eliminar(Integer id, String dniUsuario) {
 		Cita existente = buscarOError(id);
+		String googleEventId = existente.getGoogleEventId();
 		citaRepository.delete(existente);
+		citaRepository.flush();
+		googleCalendarService.eliminarEvento(dniUsuario, googleEventId);
+	}
+
+	@Transactional
+	public Map<String, Integer> sincronizarPendientes(String dniUsuario) {
+		if (!googleCalendarService.estaConectado(dniUsuario)) {
+			throw new IllegalStateException("Conecta primero tu cuenta de Google Calendar.");
+		}
+
+		List<Cita> pendientes = citaRepository.findByGoogleEventIdIsNullOrderByFechaInicioAsc();
+		int sincronizadas = 0;
+		int errores = 0;
+
+		for (Cita cita : pendientes) {
+			Optional<String> eventId = googleCalendarService.crearEvento(dniUsuario, cita);
+			if (eventId.isPresent()) {
+				cita.setGoogleEventId(eventId.get());
+				citaRepository.save(cita);
+				sincronizadas++;
+			} else {
+				errores++;
+			}
+		}
+
+		return Map.of("sincronizadas", sincronizadas, "errores", errores);
 	}
 
 	private Cita buscarOError(Integer id) {

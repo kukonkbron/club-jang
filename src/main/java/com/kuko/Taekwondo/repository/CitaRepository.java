@@ -14,4 +14,6 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
 	List<Cita> findByFechaInicioBetweenOrderByFechaInicioAsc(LocalDateTime inicio, LocalDateTime fin);
 
 	List<Cita> findByCompetidorIdOrderByFechaInicioAsc(Integer idCompetidor);
+
+	List<Cita> findByGoogleEventIdIsNullOrderByFechaInicioAsc();
 }

@@ -78,6 +78,8 @@ public class SecurityConfig {
 		http.cors(Customizer.withDefaults()).csrf(csrf -> csrf.disable()).csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.POST, "/api/usuarios/login").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/google-calendar/callback").permitAll()
+						.requestMatchers("/api/google-calendar/**").hasRole("PSICOLOGA")
 						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 						.requestMatchers("/api/usuarios/registro").hasRole("PSICOLOGA")
 						.requestMatchers("/api/usuarios/cambiar-password", "/api/usuarios/me").authenticated()

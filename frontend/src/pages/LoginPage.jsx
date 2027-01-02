@@ -45,10 +45,10 @@ export function LoginPage() {
                 <div className="club-stripe" />
                 <div className="auth-body">
                     <div className="brand-row">
-                        <div className="brand-mark">TK</div>
+                        <div className="brand-mark">CJ</div>
                         <div>
-                            <div className="brand-title">Taekwondo</div>
-                            <div className="brand-subtitle">Acceso interno del club</div>
+                            <div className="brand-title">Club Jang</div>
+                            <div className="brand-subtitle">Taekwondo</div>
                         </div>
                     </div>
 

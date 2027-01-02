@@ -8,6 +8,7 @@ import { CompetidoresPage } from './pages/CompetidoresPage.jsx';
 import { InicioPage } from './pages/InicioPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { ModuloPendientePage } from './pages/ModuloPendientePage.jsx';
+import { AgendaPage } from './pages/AgendaPage.jsx';
 
 export default function App() {
   return (
@@ -50,7 +51,7 @@ export default function App() {
           path="/agenda"
           element={
             <RutaProtegida soloPsicologa>
-              <ModuloPendientePage titulo="Agenda" />
+              <AgendaPage />
             </RutaProtegida>
           }
         />

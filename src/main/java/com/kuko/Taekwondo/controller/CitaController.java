@@ -65,9 +65,10 @@ public class CitaController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<?> actualizar(@PathVariable Integer id, @RequestBody CitaRequestDTO dto) {
+	public ResponseEntity<?> actualizar(@PathVariable Integer id, @RequestBody CitaRequestDTO dto,
+			@AuthenticationPrincipal Jwt jwt) {
 		try {
-			return ResponseEntity.ok(citaService.actualizar(id, dto));
+			return ResponseEntity.ok(citaService.actualizar(id, dto, jwt.getSubject()));
 		} catch (NoSuchElementException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
 		} catch (IllegalArgumentException e) {
@@ -76,12 +77,21 @@ public class CitaController {
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<?> eliminar(@PathVariable Integer id) {
+	public ResponseEntity<?> eliminar(@PathVariable Integer id, @AuthenticationPrincipal Jwt jwt) {
 		try {
-			citaService.eliminar(id);
+			citaService.eliminar(id, jwt.getSubject());
 			return ResponseEntity.noContent().build();
 		} catch (NoSuchElementException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+		}
+	}
+
+	@PostMapping("/sincronizar-google")
+	public ResponseEntity<?> sincronizarGoogle(@AuthenticationPrincipal Jwt jwt) {
+		try {
+			return ResponseEntity.ok(citaService.sincronizarPendientes(jwt.getSubject()));
+		} catch (IllegalStateException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
 		}
 	}
 }

@@ -18,10 +18,10 @@ export function AppLayout() {
                 <div className="club-stripe" />
                 <div className="topbar-inner">
                     <Link to="/" className="topbar-brand">
-                        <div className="brand-mark brand-mark-sm">TK</div>
+                        <div className="brand-mark brand-mark-sm">CJ</div>
                         <div>
-                            <div className="brand-title">Taekwondo</div>
-                            <div className="brand-subtitle">Gestión del club</div>
+                            <div className="brand-title">Club Jang</div>
+                            <div className="brand-subtitle">Taekwondo</div>
                         </div>
                     </Link>
 

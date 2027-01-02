@@ -53,9 +53,9 @@ export function CambiarPasswordPage() {
                 <div className="club-stripe" />
                 <div className="auth-body">
                     <div className="brand-row">
-                        <div className="brand-mark">TK</div>
+                        <div className="brand-mark">CJ</div>
                         <div>
-                            <div className="brand-title">Taekwondo</div>
+                            <div className="brand-title">Clug Jang</div>
                             <div className="brand-subtitle">{usuario?.nombre || usuario?.dni}</div>
                         </div>
                     </div>
